@@ -151,11 +151,23 @@ async function daemonJson(pathname, init = {}) {
   }
 }
 
+/** The bridge token, only for the TV in host/config.json. Never sent to other hosts or the browser. */
+async function bridgeHeaders(host) {
+  try {
+    const cfg = JSON.parse(await readFile(TV_CONFIG, 'utf8'))
+    const token = String(cfg.token || '').trim()
+    return token && String(cfg.host || '').trim() === host ? { 'x-dsh-token': token } : {}
+  } catch {
+    return {}
+  }
+}
+
 /** GET /ping on an Android TV bridge. Resolves; never rejects. */
 async function bridgePing(host, port) {
   const started = Date.now()
   try {
     const res = await fetch(`http://${host}:${port}/ping`, {
+      headers: await bridgeHeaders(host),
       signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
     })
     let body = {}

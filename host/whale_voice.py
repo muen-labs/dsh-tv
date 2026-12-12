@@ -79,7 +79,7 @@ BRIEF = (
     "`python3 host/dshtv.py launch <app>`, "
     "`python3 host/dshtv.py key up|down|left|right|ok|back|home|recents|playpause|next|prev|rewind|fastforward|volup|voldown|mute`, "
     "`python3 host/dshtv.py text \"...\"`, `python3 host/dshtv.py screenshot --out /tmp/tv.jpg`. "
-    "The device is the onn 4K Pro at 192.168.4.58. "
+    "The device is the TV set in host/config.json. "
     "Work out the shortest key sequence, run it, check `state` when you need to "
     "know what happened, and never assume an app is open. "
     "Before driving an app you have not used this turn, read its playbook from "
@@ -87,6 +87,10 @@ BRIEF = (
     "host/tv-apps.json; prefer their key steps over guessing. Use "
     "`python3 host/dshtv.py ui` to read on-screen labels/focus before and after "
     "a step. "
+    "If the Nuvio Agent app is installed, play movies and series with it: run "
+    "`python3 host/agent_nuvio.py ensure \"<title>\"` - it searches, picks a stream, starts "
+    "playback and verifies it. Speak its `say` field. If it fails, retry once with a shorter "
+    "title; details are in host/playbooks/nuvio-agent.md. "
     "You can also BUILD A CATALOG ROW for the player when the user asks for one - e.g. "
     "\"make me a catalog of films like X\". The row is not a filter: you choose the titles. "
     "Choose 10-18 real films that share a reason to sit together, using their REAL IMDB ids "
@@ -113,7 +117,7 @@ BRIEF = (
 def lan_ip() -> str:
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.connect(("192.168.4.1", 80))
+        sock.connect(("10.255.255.255", 1))  # no packet is sent; picks the LAN interface
         ip = sock.getsockname()[0]
         sock.close()
         return ip
@@ -711,7 +715,10 @@ def tv_health() -> dict:
         cfg = json.loads(TV_CONFIG.read_text(encoding="utf-8"))
         host, port = cfg.get("host"), int(cfg.get("port") or 8765)
         import urllib.request
-        with urllib.request.urlopen(f"http://{host}:{port}/ping", timeout=3) as r:
+        req = urllib.request.Request(f"http://{host}:{port}/ping")
+        if cfg.get("token"):
+            req.add_header("X-DSH-Token", cfg["token"])
+        with urllib.request.urlopen(req, timeout=3) as r:
             return {"ok": json.loads(r.read().decode()).get("ok", False),
                     "host": host, "port": port}
     except Exception as exc:  # noqa: BLE001 - health is best effort
