@@ -1,362 +1,220 @@
 # DeepSeek TV Assistant
 
-**Press one button on your Android TV remote, talk, and DeepSeek Harness on your
-Mac drives the TV** — launches apps, navigates, searches, types, reads the screen —
-and answers through an animated whale-girl pet. Over the LAN. No cloud in the audio path.
+**Press a button on your Android TV remote, say what you want, and Whale-chan does it.**
+She opens apps, moves around menus, types, searches and reads the screen, then tells you
+what she did.
+
+<img src="docs/screenshots/whale-chan-assistant.png" width="720" alt="Whale-chan on the TV, answering the request “Open YouTube” with “Opening YouTube for you now.”">
 
 [![build-apk](https://github.com/muen-labs/dsh-tv/actions/workflows/build-apk.yml/badge.svg)](https://github.com/muen-labs/dsh-tv/actions/workflows/build-apk.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3366FF)](LICENSE)
-[![Platform: Android TV](https://img.shields.io/badge/Android%20TV-API%2026%2B-00E096)](#requirements)
-[![Runtime: LAN only](https://img.shields.io/badge/runtime-LAN%20only-FFAA00)](#security)
+[![Platform: Android TV 8.0+](https://img.shields.io/badge/Android%20TV-8.0%2B-00E096)](#what-you-need)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-FF3D71)](#project-status)
 
-![The assistant listening over Stremio on an onn. TV box](docs/screenshots/tv-assistant-listening.png)
+The TV app is the microphone, the screen and the remote. The thinking happens in
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) on a computer in
+your home. Speech is transcribed on that computer, so **your voice recordings never leave
+your network**.
 
-Every implemented screen is in the [UI gallery](docs/ui-gallery.html). A demo video is being re-recorded.
+> **This is an alpha for people comfortable with `adb` and a terminal.** It has been tested
+> on two TV boxes. It is not affiliated with or endorsed by DeepSeek, Google or any TV
+> maker. You bring your own DSH install and API key; no keys, accounts or content are included.
 
-One APK contains the **TV bridge** (accessibility key injection, app launch,
-screenshots) and the **Whale-chan assistant UI**. A small daemon on the Mac keeps a
-persistent [DSH](https://github.com/deepseek-ai/deepseek-harness) voice session and
-does the thinking; the TV is the microphone, the screen and the remote.
+## What it can do
 
-> **Status:** working on two boxes (onn. 4K Pro and onn. 4K Plus, Android 14) —
-> UI, pairing, voice, and full app control are dogfooded. The demo's playback leg
-> (Stremio catalog/search matching + stream health) is still being hardened, and a
-> wider device matrix is the main thing this project needs. See
-> [open issues](https://github.com/muen-labs/dsh-tv/issues).
->
-> Also from this account: **[Projector OSD](https://github.com/muen-labs/projector-osd)**
-> — put an Android projector's picture menu on the same TV remote.
-
-> **Not affiliated with or endorsed by DeepSeek, Google or any TV maker.** "DeepSeek"
-> names the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) this
-> project drives; all trademarks belong to their owners. You bring your own DSH setup
-> and model access; nothing in this repo includes keys, accounts or content.
-
-## Features
-
-- **One APK** — the bridge (key injection, launch, screenshots, screen dumps) and
-  the assistant UI; nothing else to install on the TV.
-- **QR pairing** — no IP or token typed with a remote. The TV shows a code; a phone
-  or the **DSH settings pane** approves it, and the host address/token arrive over
-  the LAN.
-- **DSH does the thinking** — one persistent voice session, persistent context,
-  the agent drives apps through a bridge CLI.
-- **Local STT** — DSH's SenseVoice runs on the host; audio never leaves your LAN,
-  only text reaches the model. Whisper is a fallback.
-- **Full app control** — D-pad/OK/Back/Home, text entry, screenshots and UI dumps
-  let the agent drive apps that have no voice API.
-- **Assistant as a modal** — dim + soft blur of the app behind (real captured
-  backdrop on boxes without system blur), state rule, animated pet, TTS replies.
-- **A real DSH plugin** — Settings → **DeepSeek TV**: daemon/TV-bridge health, LAN
-  discovery, and Approve/Deny for pairing requests inside DSH.
-- **Google Assistant intact** — the mic button stays Google's; map any spare remote
-  button to Whale-chan with a button-mapping app.
-- **MIT** — fork it, port it, ship it.
+- **Control any app.** It presses the same buttons you would and reads the screen to see
+  where it is, so apps don't need voice support.
+- **Follow up.** One ongoing DSH session remembers what you said earlier.
+- **Pair by QR code.** Scan the code on the TV with your phone, or approve it inside DSH.
+  There's no address or token to type with a remote.
+- **Stay out of the way.** Whale-chan appears over whatever you're watching, and Google
+  Assistant keeps its own mic button.
 
 ## How it works
 
-![Architecture](docs/architecture.svg)
+![Architecture: the TV sends audio to a daemon on your computer, which transcribes it, asks DSH, and sends commands back to the TV](docs/architecture.svg)
 
-1. **Listen.** The assistant overlay records a phrase, detects the end of speech
-   and sends the audio to `whale_voice.py` on the host (LAN bearer token).
-2. **Transcribe & think.** SenseVoice transcribes locally, the text goes into one
-   persistent DSH session, and the agent decides what to do — it can call the
-   bridge CLI (`dshtv.py`) to launch apps, move the D-pad, type or read the screen.
-3. **Drive the TV.** Commands land on `com.jp.dshtv`'s accessibility service, which
-   injects keys into the focused app; screenshots/UI dumps come back so the agent
-   can verify where it is.
-4. **Answer.** The reply is spoken via TTS and drawn in the bubble + pet; the modal
-   closes on reply timeout or Back.
+1. The TV records what you say and sends it to the daemon on your computer.
+2. The daemon transcribes it locally and passes the text to DSH.
+3. DSH decides what to do and sends key presses, text or app launches to the TV, checking
+   the screen as it goes.
+4. Whale-chan shows the reply and speaks it.
 
-Pairing is the same LAN path: the TV asks the daemon for a one-time code, shows it
-as a QR, and either a phone or the DSH pane approves it; the host address and
-token are then delivered to the TV.
-
-## Requirements
-
-| Requirement | Notes |
-| --- | --- |
-| **Android TV / Google TV box**, Android 9+ (API 26+) | tested on onn. 4K Pro / 4K Plus, Android 14 |
-| **A LAN host that stays awake** | macOS or Linux, Python 3.10+, Node 22 for the SenseVoice runtime |
-| **DeepSeek Harness with a model credential** | the host daemon starts one headless DSH session |
-| **Sideloading** | the APK is debug-signed for now |
-
-| Your setup | Works? |
-| --- | --- |
-| onn. 4K Pro / 4K Plus (Android 14) + macOS host | ✅ tested |
-| Other Android TV / Google TV boxes (Android 9+) | 🟡 expected — the bridge is generic accessibility + intents; UI at 960dp/1080p |
-| Fire TV | 🟡 likely but untested (no Google Assistant button story) |
-| Apple TV / Roku / webOS / Tizen | ❌ different platforms, no accessibility bridge |
-| No host on the same LAN | ❌ the TV cannot do the thinking itself |
-
-## Quick start
-
-### 1. Host
-
-```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install "qrcode[pil]"                     # QR images (optional: URL fallback)
-mkdir -p .auth
-python3 -c 'import secrets;print("".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(10)))' > .auth/whale.token
-printf '%s' 'sk-your-deepseek-key' > .auth/deepseek.key
-chmod 600 .auth/*
-python3 host/whale_voice.py --serve --port 8766
-```
-
-The daemon keeps one persistent DSH session so context carries between utterances.
-STT uses the SenseVoice ONNX model DSH already caches
-(`~/.dsh/speech-to-text/sensevoice/models`); if `sherpa-onnx-node` is not
-resolvable from `host/`:
-
-```bash
-cd host && npm install sherpa-onnx-node@1.13.8
-```
-
-### 2. TV
-
-```bash
-ANDROID_SDK_ROOT=/path/to/android-sdk bash android/tv-assistant/build.sh
-adb connect <tv-ip>:5555
-adb install -r -g android/tv-assistant/TVAssistant.apk
-adb shell pm grant com.jp.dshtv android.permission.RECORD_AUDIO
-# append ONLY our service — never replace the enabled-services list:
-bash host/tv-accessibility.sh <tv-ip>:5555
-```
-
-Or grab `TVAssistant.apk` from
-[Releases](https://github.com/muen-labs/dsh-tv/releases/latest) (debug-signed,
-placeholder token `pair-me` — pairing replaces it).
-
-> **Never** run `settings put secure enabled_accessibility_services <one component>`.
-> That replaces the whole list and silently disables the user's Projectivy /
-> tvQuickActions services. `host/tv-accessibility.sh` reads the list, appends
-> `com.jp.dshtv/com.jp.dshtv.KeyService` if missing, and only prunes packages that
-> are no longer installed. If entries keep vanishing, check the vendor **Projector
-> OSD app (`com.jp.osdtrigger`)** — it rewrites the list on these boxes. This APK
-> never writes it (it only reads).
-
-### 3. Pair
-
-Open the **Pair this TV with your Mac** tile on the TV, then scan the QR with your
-phone **or** approve the same request in DSH → Settings → **DeepSeek TV**. The TV
-stores the host and token and opens the assistant. See
-[docs/PAIRING.md](docs/PAIRING.md).
-
-### 4. DSH plugins (optional but recommended)
-
-```bash
-./plugin/install.sh desktop      # MCP tools: whale_health, whale_ask, whale_start
-./plugin/install-ui.sh desktop   # Settings -> "DeepSeek TV" pane
-```
-
-Restart DSH. The MCP half lets you drive the same voice session from DSH; the
-client half adds the settings pane (status, TV discovery, pairing approval).
-`install-ui.sh --copy` installs a copy instead of a symlink.
-
-### 5. A remote button for Whale-chan (optional)
-
-Google Assistant keeps the mic button. To get a dedicated whale button, map a spare
-remote button to `com.jp.dshtv/.MainActivity` with a button-mapping app such as
-Button Mapper or tvQuickActions.
-
-## Screens
+## What you need
 
 | | |
 | --- | --- |
-| **Bridge home** — live state, green Start-service action, setup steps<br>![](docs/screenshots/tv-bridge-home.png) | **Pairing** — real daemon QR, code, tracker, device scene<br>![](docs/screenshots/tv-pairing.png) |
-| **Assistant modal** — dim + blur, pet, state bubble, gear<br>![](docs/screenshots/tv-assistant-listening.png) | **DSH pane** — state, TVs, Approve/Deny inside DSH<br>![](docs/screenshots/pane-live.png) |
+| **TV** | An Android TV or Google TV device with Android 8.0 or later, and network debugging turned on |
+| **Computer** | A Mac that stays awake on the same network, with Python 3.10+ and Node 22. Linux may work but is untested |
+| **DSH** | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) with the `dsh` command available, plus a DeepSeek API key |
+| **Tools** | `adb`. To build the app yourself: JDK 17 and the Android SDK (build-tools and a platform) |
 
-Every implemented screen and state is in the self-contained
-[`docs/ui-gallery.html`](docs/ui-gallery.html) (real 1920×1080 captures,
-←/→ navigation). The design source is
-[`docs/ui-mockup.html`](docs/ui-mockup.html).
+Tested on the onn. 4K Pro and onn. 4K Plus (Android 14) with a Mac. Other Android TV boxes
+should work, and Fire TV might. Apple TV, Roku, webOS and Tizen won't.
+
+## Set it up
+
+Replace `<tv-ip>` with your TV's address throughout.
+
+### 1. Prepare the computer
+
+```bash
+git clone https://github.com/muen-labs/dsh-tv.git
+cd dsh-tv
+python3 -m venv .venv && . .venv/bin/activate
+pip install qrcode
+(cd host && npm install sherpa-onnx-node@1.13.8)
+```
+
+The daemon uses the SenseVoice speech model that DSH downloads for its own voice input, so use
+voice input in DSH once first. To use Whisper instead (Apple silicon only), run
+`pip install mlx-whisper` and add `--stt whisper` when you start the daemon.
+
+Create the shared token, and save your DeepSeek API key without leaving it in your shell
+history:
+
+```bash
+mkdir -p .auth && chmod 700 .auth
+python3 -c 'import secrets; print(secrets.token_hex(16))' > .auth/whale.token
+read -rs KEY && printf '%s' "$KEY" > .auth/deepseek.key && unset KEY   # paste the key, press Enter
+chmod 600 .auth/*
+```
+
+Tell the daemon which TV to control:
+
+```bash
+cp host/config.example.json host/config.json
+```
+
+Edit `host/config.json`: set `host` to `<tv-ip>`, `serial` to `<tv-ip>:5555`, and `token`
+to the contents of `.auth/whale.token`.
+
+### 2. Install the TV app
+
+```bash
+export ANDROID_SDK_ROOT=/path/to/android-sdk
+export JAVA_HOME=/path/to/jdk
+bash android/tv-assistant/build.sh
+
+adb connect <tv-ip>:5555
+adb -s <tv-ip>:5555 install -r -g android/tv-assistant/TVAssistant.apk
+ADB="$(command -v adb)" bash host/tv-accessibility.sh <tv-ip>:5555
+```
+
+The last command turns on the accessibility service that presses buttons for you. It adds
+to the services you already use. **Don't set `enabled_accessibility_services` by hand**:
+that replaces the whole list and switches your other services off.
+
+Now lock the TV's control port with your token:
+
+```bash
+adb -s <tv-ip>:5555 shell am start -n com.jp.dshtv/.MainActivity \
+  --es set_token "$(cat .auth/whale.token)" --ez start_service true
+```
+
+> **Don't skip this.** Until a token is set, any device on your network can control the TV,
+> take screenshots and record from its microphone through port 8765.
+
+### 3. Start the daemon and pair
+
+```bash
+python3 host/whale_voice.py --serve --port 8766
+```
+
+Open **DeepSeek TV** on the TV and choose to pair. Scan the code with your phone, check that
+both codes match, and approve. [More about pairing](docs/PAIRING.md).
+
+### 4. Optional extras
+
+**Give Whale-chan her own remote button.** Use an app such as Button Mapper or
+tvQuickActions to open `com.jp.dshtv/.WhaleActivity`.
+
+**Add the DSH settings pane.** See the daemon's status, find TVs and approve pairing from
+DSH → Settings → **DeepSeek TV**:
+
+```bash
+(cd plugin/ui && npm ci && node build.mjs)
+./plugin/install.sh desktop
+./plugin/install-ui.sh desktop
+```
+
+Restart DSH afterwards. [More about the plugin](plugin/README.md).
 
 ## Using it
 
-1. Press your mapped whale button or open the assistant tile.
-2. Say e.g. *“Open Stremio and search for anime.”*
-3. The bubble shows what it heard, then DSH's reply, spoken via TTS.
-4. **OK** sends early instead of waiting for the silence timeout; **Back** cancels.
-5. The **gear** (left end of the row above the composer) opens the Bridge/settings
-   screen. D-pad: from the composer **LEFT** → gear, **UP** → mic; from the gear
-   **RIGHT/UP** → mic, **DOWN** → composer.
+Open Whale-chan and try:
 
-**Map a remote button** (optional): tvQuickActions or Button Mapper → *Launch app* →
-**DeepSeek TV** (`com.jp.dshtv/.MainActivity` = the Bridge home with pairing and
-status). Google TV's launcher tile opens the same screen.
+- “Open YouTube”
+- “Turn the volume down”
+- “Open Settings and go to Display”
 
-## DSH settings pane
+| Button | What it does |
+| --- | --- |
+| **OK** | Sends your request right away instead of waiting for you to stop talking |
+| **Back** | Cancels |
+| **Keyboard icon** | Lets you type instead of talking |
+| **Gear icon** | Opens settings and pairing |
 
-`plugin/ui/` is a DSH client plugin with a **DeepSeek TV** section in the host's own
-theme and language. It shows an honest split of *daemon* and *TV bridge* state,
-lists the TVs it finds on the LAN (configured target + bounded sweep), and polls for
-pairing requests every two seconds: code, source address, age, **Approve / Deny**.
-Same-origin `/whale-chan/*` host routes proxy the daemon, so the browser never sees
-the token.
+## Privacy and security
 
-```bash
-cd plugin/ui && npm ci && node build.mjs && node tools/preview.mjs --png
-node tools/verify.mjs && node tools/verify-host.mjs
-```
+| What | Where it goes |
+| --- | --- |
+| Your voice | From the TV to your computer, where it's transcribed. It goes no further |
+| Your words as text, and what's on the TV screen when the assistant checks it | To DSH, and from there to the model provider |
+| Searches the assistant makes | Ordinary web requests from your computer |
+| Tokens and your API key | In `.auth/` and `host/config.json` on your computer, which git ignores. The TV stores the pairing token |
 
-![Pane phases](docs/screenshots/pane-preview.png)
+This project has no telemetry, and nothing is sent to its authors.
 
-## Voice pipeline, apps & personalisation
+- Traffic between the TV and your computer is **not encrypted**, so use a network you trust.
+- **Never forward ports 8765 or 8766 to the internet.**
+- The assistant can press any button on your TV, including ones that buy things. Keep
+  purchase PINs turned on.
 
-- [`docs/VOICE-STT.md`](docs/VOICE-STT.md) — warm SenseVoice worker (0.05–0.08 s per
-  utterance), app-name repair, and why the daemon runs outside the agent sandbox.
-- [`docs/APP-KNOWLEDGE.md`](docs/APP-KNOWLEDGE.md) — app catalog, per-app playbooks,
-  `dshtv ui`, and how DSH decides to navigate each app.
-- [`docs/PERSONALIZATION.md`](docs/PERSONALIZATION.md) — local taste memory and the
-  proactive suggestion pipeline.
-- [`docs/DEMO.md`](docs/DEMO.md) — the K-drama demo script and current status.
-
-## Tested setups
-
-| TV box | Android | Host | Works |
-| --- | --- | --- | --- |
-| onn. 4K Pro Streaming | 14 | macOS (DSH) | ✅ UI, pairing, voice, app control |
-| onn. 4K Plus Streaming | 14 | macOS (DSH) | ✅ same, different subnet |
-
-Compatibility reports are welcome — see
-[issue #2](https://github.com/muen-labs/dsh-tv/issues/2) for the matrix.
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Troubleshooting
 
-| Symptom | Cause / fix |
+| Problem | What to try |
 | --- | --- |
-| TV says *Could not reach the Mac* | daemon not running, host IP changed, or TV/phone on another VLAN. Start `host/whale_voice.py --serve`, check the address on the pairing screen. |
-| Pairing request never appears in DSH | the DSH pane polls every 2 s; check *Daemon online* and the token file. Approval also works from the phone page. |
-| *Accessibility: Disabled* on Bridge home | the last reinstall disabled the service. Use the Accessibility button + `host/tv-accessibility.sh` — never replace the list. |
-| Assistant hears nothing / *TRY AGAIN* | microphone permission missing, or the daemon/STT failed; check `host/whale_voice.py` logs. |
-| Keys don't reach the app | the bridge accessibility service must be enabled; some vendor overlays grab input — check *Accessibility: Connected*. |
-| Demo playback stops at *Ow! That stings!* | known stream-health gap ([issue #1](https://github.com/muen-labs/dsh-tv/issues/1)). |
-| Remote button opens the wrong app | re-map it (tvQuickActions/Button Mapper) to `com.jp.dshtv/.MainActivity`. |
+| **Could not reach the Mac** | Check that the daemon is running, the address on the pairing screen is right, and both devices are on the same network |
+| **Accessibility: Disabled** | Run `host/tv-accessibility.sh` again. Reinstalling the app can turn the service off |
+| **Whale-chan can't hear you** | Allow microphone access for the app, then check the daemon's output for errors |
+| **She replies, but nothing happens on the TV** | Run `python3 host/dshtv.py state`. If it fails, check the address and token in `host/config.json` |
+| **The pairing request doesn't show up in DSH** | Codes expire after 5 minutes, so start again. You can also approve from your phone |
 
-Debug:
-
-```bash
-adb logcat -s DshtvBridge WhalePairing WhaleOverlay
-```
-
-## Build from source
-
-No Gradle: `build.sh` is `aapt2 → javac → d8 → zipalign → apksigner`.
-
-```bash
-export ANDROID_SDK_ROOT=/path/to/android-sdk   # build-tools + platform 33
-export JAVA_HOME=/path/to/jdk                  # JDK 8+
-bash android/tv-assistant/build.sh             # needs WHALE_TOKEN or .auth/whale.token
-```
-
-The DSH plugin has its own build (`cd plugin/ui && npm ci && node build.mjs`); CI
-runs `node tools/verify.mjs` on every push.
-
-## Architecture
-
-| Path | Purpose |
-| --- | --- |
-| `android/tv-assistant/` | the single APK: bridge accessibility service, assistant overlay, pairing, Bridge home |
-| `host/whale_voice.py` | LAN daemon: pairing, STT, persistent DSH voice session, TTS |
-| `host/dshtv.py` | bridge CLI (`launch`, `key`, `text`, `ui`, `screenshot`, `state`) |
-| `host/demo_kdrama.py` | end-to-end demo runner (research → recommend → play) |
-| `host/tv-accessibility.sh` | append-only accessibility helper (never clobbers other services) |
-| `plugin/` | MCP tools + DSH client pane (host proxy + settings section) |
-| `docs/` | pairing design, STT notes, app knowledge, UI gallery + mockup, screenshots |
-| `skills/android-tv/` | reusable DSH/agent skill for Android TV work |
-| `DESIGN.md` | EVA/shadcn token map, screen specs, focus and 10-foot rules |
-
-## QA / automation hooks
-
-The overlay and Bridge home accept intent extras, so captures and states can be
-driven over adb without touching the remote:
-
-| Extra (on `com.jp.dshtv/.WhaleActivity`) | Effect |
-| --- | --- |
-| `--ez demo true` | replay a completed exchange (answered state) |
-| `--ez thinking true` | render the THINKING state |
-| `--ez suggest true --es suggest_title … --es suggest_reason …` | render the FOR YOU suggestion card |
-
-| Extra (on `com.jp.dshtv/.MainActivity`) | Effect |
-| --- | --- |
-| `--es set_token …` / `--ez clear_token true` | set/clear the bridge token |
-| `--es set_port 8765` | change the bridge port |
-| `--ez start_service true` | start the bridge foreground service |
-
-```bash
-adb shell am start -n com.jp.dshtv/.WhaleActivity --ez thinking true
-adb shell am start -n com.jp.dshtv/.WhaleActivity --ez demo true
-```
-
-Accessibility key filtering only sees **hardware** key events, so
-`adb shell input keyevent` cannot exercise the bridge's forwarding — use the
-physical remote for that. Discovery, pairing, launch/text, panel states and the
-overlay are testable over adb.
-
-## Security
-
-- Audio never leaves the LAN: STT is local; only text goes to the model.
-- The TV talks to the daemon with a bearer token over the LAN; pairing is a
-  one-time code valid for 5 minutes and only usable on the local network.
-- Keep ports 8765/8766 inside your home network. Never forward them to the internet.
-- The APK requests only network + microphone + accessibility access; no credentials
-  are stored on the TV beyond the paired host/token.
-
-## Privacy
-
-| What | Where it goes |
-|---|---|
-| Your voice (audio) | stays on your LAN: TV → the daemon on your Mac, transcribed locally (SenseVoice / Whisper) |
-| The transcript and what the TV shows (screen text, screenshots the agent asks for) | to your DSH session, and from there to whichever model provider *you* configured in DSH |
-| Research the assistant does (e.g. AniList, TMDB) | ordinary web requests from your Mac |
-| Pairing token | stored on the TV and in `.auth/` on your Mac; never in git |
-
-Nothing is sent to this project's authors. There is no telemetry.
+For TV logs, run `adb logcat -s DshtvBridge WhalePairing WhaleOverlay`.
 
 ## Project status
 
-Working and dogfooded on two onn. boxes. The most useful contributions right now:
+Pairing, voice and app control work on both test boxes. Finding and playing a specific title
+in Stremio is [still unreliable](https://github.com/muen-labs/dsh-tv/issues/1).
 
-- [ ] **Compatibility reports** — TV box model, Android version, what worked
-      ([issue #2](https://github.com/muen-labs/dsh-tv/issues/2)).
-- [ ] **Demo playback leg** — Stremio catalog/search matching + stream health
-      ([issue #1](https://github.com/muen-labs/dsh-tv/issues/1)).
-- [ ] **Agent skills** — finish the reusable `android-tv` skill and add a
-      voice/overlay skill ([issue #3](https://github.com/muen-labs/dsh-tv/issues/3)).
-- [ ] **More UI/overscan testing** on 720p and 4K-native boxes.
-- [ ] Per-TV tokens with revocation, mDNS host discovery, wake-word mode.
+Planned: finding the computer automatically, separate tokens for each TV, a wake word, and
+more languages.
 
-See the [roadmap](#roadmap) below and the
-[issues](https://github.com/muen-labs/dsh-tv/issues).
+**The most useful thing you can do is try it on another TV box** and
+[report how it went](https://github.com/muen-labs/dsh-tv/issues/2). To work on the code,
+start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[development notes](docs/DEVELOPMENT.md).
 
-## Contributing
+## More documentation
 
-Yes, please — see [CONTRIBUTING.md](CONTRIBUTING.md). The highest-value things are
-compatibility reports, the demo's catalog/stream matching, and playbook entries for
-apps you actually use. Bug reports with a `logcat` excerpt and a screen recording
-are ideal.
-
-## Support the project
-
-DeepSeek TV Assistant is free, MIT and developed in the open. If it saved you a trip
-to the remote, you can buy me a coffee — that goes through Ko-fi (the same page as
-Projector OSD):
-
-[![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/muenlabs)
+- [Speech recognition](docs/VOICE-STT.md)
+- [How it learns to use each app](docs/APP-KNOWLEDGE.md)
+- [Suggestions and taste memory](docs/PERSONALIZATION.md)
+- [Design system](DESIGN.md)
 
 ## Credits
 
-Artwork and animation: [1tryout/dsh-whale-pixel-pet](https://github.com/1tryout/dsh-whale-pixel-pet)
-(MIT) and [Er1c0v0/dsh-whale-pet](https://github.com/Er1c0v0/dsh-whale-pet) (CC BY 4.0).
-STT: SenseVoiceSmall via sherpa-onnx (Apache-2.0), Whisper fallback via
-mlx-whisper. See [THIRD-PARTY.md](THIRD-PARTY.md).
+Whale-chan's art and animation come from
+[1tryout/dsh-whale-pixel-pet](https://github.com/1tryout/dsh-whale-pixel-pet) (MIT) and
+[Er1c0v0/dsh-whale-pet](https://github.com/Er1c0v0/dsh-whale-pet) (CC BY 4.0). Speech
+recognition uses SenseVoiceSmall through sherpa-onnx, with Whisper as a fallback. See
+[THIRD-PARTY.md](THIRD-PARTY.md) for the full list.
 
-MIT — see [LICENSE](LICENSE).
+Also by us: [Projector OSD](https://github.com/muen-labs/projector-osd), which puts an Android
+projector's picture menu on your TV remote. If this project is useful to you, you can
+[buy us a coffee](https://ko-fi.com/muenlabs).
 
-## Roadmap
-
-- mDNS host discovery so the pairing screen can find the Mac without an address.
-- Per-TV tokens with revocation in the plugin (the pane already sees each TV).
-- Background/wake-word mode and multilingual STT.
-- A DSH marketplace listing for the pane (`dsh plugin --profile <p> add`).
+[MIT License](LICENSE)
