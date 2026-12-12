@@ -4,9 +4,9 @@
 The voice assistant runs this instead of a five-tool dance: search, pick a sane
 stream, play it, verify the player opened, print JSON with a sentence to speak.
 
-    python3 dshtv/agent_nuvio.py ensure "the matrix"
-    python3 dshtv/agent_nuvio.py ensure "inception" --year 2010
-    python3 dshtv/agent_nuvio.py search "dune"
+    python3 host/agent_nuvio.py ensure "the matrix"
+    python3 host/agent_nuvio.py ensure "inception" --year 2010
+    python3 host/agent_nuvio.py search "dune"
 
 Exit code 0 = playing (or found for `search`), 1 = could not.
 """

@@ -14,14 +14,14 @@ was built (default 8899), and only if `AGENT_API_TOKEN` was set. Export both fir
 export NUVIO_AGENT_API="http://<tv-ip>:8899"
 export NUVIO_AGENT_TOKEN="<your-agent-token>"
 
-python3 dshtv/dshtv.py launch --package com.nuvio.tv.agent
+python3 host/dshtv.py launch --package com.nuvio.tv.agent
 sleep 4
 
 # search, pick a 1080p stream and play it, in one call
-python3 dshtv/agent_nuvio.py ensure "the matrix"
+python3 host/agent_nuvio.py ensure "the matrix"
 
 # or step by step
-python3 dshtv/agent_nuvio.py search "the matrix"
+python3 host/agent_nuvio.py search "the matrix"
 
 # confirm
 curl -s -H "Authorization: Bearer $NUVIO_AGENT_TOKEN" "$NUVIO_AGENT_API/v1/state"
