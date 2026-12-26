@@ -126,13 +126,13 @@ public class MainActivity extends Activity {
         pair.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, PairingActivity.class));
+                startActivity(new Intent(MainActivity.this, DeepSeekSettingsActivity.class));
             }
         });
         pairSecond.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, PairingActivity.class));
+                startActivity(new Intent(MainActivity.this, DeepSeekSettingsActivity.class));
             }
         });
         testMic.setOnClickListener(new View.OnClickListener() {
@@ -325,9 +325,9 @@ public class MainActivity extends Activity {
         healthyBadge.setBackgroundResource(healthy ? R.drawable.pill_success
                 : running ? R.drawable.pill_warn : R.drawable.pill_danger);
 
-        boolean paired = WhaleConfig.paired(this);
+        boolean paired = WhaleConfig.hasDeepseekKey(this);
         connectedDot.setBackgroundResource(paired ? R.drawable.dot_on : R.drawable.dot_off);
-        connectedText.setText(paired ? "CONNECTED" : "OFFLINE");
+        connectedText.setText(paired ? "CONNECTED" : "NOT SET");
         connectedText.setTextColor(getColor(paired ? R.color.success : R.color.muted_foreground));
         connectedBadge.setBackgroundResource(paired
                 ? R.drawable.pill_success : R.drawable.pill_plain);

@@ -30,8 +30,8 @@ public class WhaleActivity extends Activity {
         ensureBridgeRunning();
         // The agent is the app's home entry, so it must open. Pairing is offered once, on
         // first run; after that an unpaired agent still opens and BACK leads to settings.
-        if (!WhaleConfig.paired(this) && WhaleConfig.takeFirstLaunch(this)) {
-            startActivity(new Intent(this, PairingActivity.class));
+        if (!WhaleConfig.hasDeepseekKey(this) && WhaleConfig.takeFirstLaunch(this)) {
+            startActivity(new Intent(this, DeepSeekSettingsActivity.class));
             finish();
             return;
         }

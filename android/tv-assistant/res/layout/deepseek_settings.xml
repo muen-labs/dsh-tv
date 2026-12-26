@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            style="@style/Shadcn.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DEEPSEEK PLATFORM" />
+
+        <TextView
+            style="@style/Shadcn.H1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="DeepSeek account" />
+
+        <TextView
+            style="@style/Shadcn.MutedBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="No Mac needed. Sign in to DeepSeek Platform on your phone, create an API key, then save it here." />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.9"
+                android:background="@drawable/card_glass"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Shadcn.H2Card"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sign in to DeepSeek Platform" />
+
+                <ImageView
+                    android:id="@+id/ds_qr"
+                    android:layout_width="170dp"
+                    android:layout_height="170dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/card_inset"
+                    android:contentDescription="Sign in to DeepSeek Platform QR code"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/deepseek_platform_qr" />
+
+                <TextView
+                    style="@style/Shadcn.MutedBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Scan with your phone. It opens platform.deepseek.com/api_keys. Sign in, create a new API key, copy it, then enter it on the right." />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:layout_weight="1.1"
+                android:background="@drawable/card_glass"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/Shadcn.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="API KEY" />
+
+                <EditText
+                    android:id="@+id/ds_api_key"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/input_bg"
+                    android:fontFamily="monospace"
+                    android:hint="sk-..."
+                    android:imeOptions="actionDone"
+                    android:inputType="textVisiblePassword"
+                    android:paddingLeft="14dp"
+                    android:paddingRight="14dp"
+                    android:singleLine="true"
+                    android:textColor="@color/foreground"
+                    android:textColorHint="@color/muted_foreground"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:id="@+id/ds_status"
+                    style="@style/Shadcn.MutedBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_ds_save"
+                        style="@style/Shadcn.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/button_height"
+                        android:text="Save &amp; verify" />
+
+                    <Button
+                        android:id="@+id/btn_ds_remove"
+                        style="@style/Shadcn.Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/button_height"
+                        android:layout_marginLeft="6dp"
+                        android:text="Remove key" />
+
+                    <Button
+                        android:id="@+id/btn_ds_back"
+                        style="@style/Shadcn.Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/button_height"
+                        android:layout_marginLeft="6dp"
+                        android:text="Back" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Shadcn.Fine"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="The key is stored on this TV only and checked against api.deepseek.com/user/balance." />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

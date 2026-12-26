@@ -57,4 +57,22 @@ public final class WhaleConfig {
                 .putBoolean("paired", true)
                 .apply();
     }
+
+    // ---- DeepSeek Platform account (the TV's own brain, no Mac needed) ----
+
+    public static String deepseekKey(Context ctx) {
+        return prefs(ctx).getString("deepseek_api_key", "").trim();
+    }
+
+    public static boolean hasDeepseekKey(Context ctx) {
+        return deepseekKey(ctx).length() > 0;
+    }
+
+    public static void saveDeepseekKey(Context ctx, String key) {
+        prefs(ctx).edit().putString("deepseek_api_key", key.trim()).apply();
+    }
+
+    public static void clearDeepseekKey(Context ctx) {
+        prefs(ctx).edit().remove("deepseek_api_key").apply();
+    }
 }

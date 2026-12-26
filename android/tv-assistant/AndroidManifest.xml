@@ -51,6 +51,12 @@
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
+        <!-- DeepSeek Platform account: sign in + API key. Nothing to do with a Mac. -->
+        <activity
+            android:name=".DeepSeekSettingsActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- QR pairing screen. Offered automatically on first launch only; afterwards it
              is reachable from the bridge settings. No launcher category: it was the second
              leanback entry and made the home icon ambiguous. -->

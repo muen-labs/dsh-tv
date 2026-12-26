@@ -151,7 +151,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Connect this TV" />
+                            android:text="DeepSeek account" />
                     </LinearLayout>
 
                     <TextView
@@ -172,14 +172,14 @@
                     android:layout_height="@dimen/button_height"
                     android:drawableStart="@drawable/ic_tv_pair"
                     android:drawablePadding="5dp"
-                    android:text="Pair this TV with your Mac" />
+                    android:text="Open DeepSeek settings" />
 
                 <TextView
                     style="@style/Shadcn.MutedBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Shows a QR code — scan it with your phone to connect this TV to DSH." />
+                    android:text="Sign in to DeepSeek Platform, create an API key, then save it on this TV." />
 
                 <View
                     android:layout_width="match_parent"
@@ -560,7 +560,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="TV Assistant pane · DSH on Mac mini" />
+                        android:text="DeepSeek Platform · on this TV" />
 
                     <LinearLayout
                         android:id="@+id/connected_badge"
@@ -712,7 +712,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginLeft="7dp"
                         android:layout_weight="1"
-                        android:text="Pair with your Mac." />
+                        android:text="Save a DeepSeek API key." />
                 </LinearLayout>
 
                 <TextView
@@ -721,7 +721,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="22dp"
                     android:layout_marginTop="0dp"
-                    android:text="Scan the QR, approve on your phone" />
+                    android:text="Scan the QR to sign in to DeepSeek Platform" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -778,7 +778,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Check from the Mac" />
+                        android:text="Check the connection" />
 
                     <TextView
                         android:id="@+id/code_curl"
