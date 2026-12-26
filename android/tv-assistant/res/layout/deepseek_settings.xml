@@ -59,14 +59,15 @@
                     android:background="@drawable/card_inset"
                     android:contentDescription="Sign in to DeepSeek Platform QR code"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/deepseek_platform_qr" />
+                    />
 
                 <TextView
                     style="@style/Shadcn.MutedBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Scan with your phone. It opens platform.deepseek.com/api_keys. Sign in, create a new API key, copy it, then enter it on the right." />
+                    android:id="@+id/ds_scan_hint"
+                    android:text="Scan with your phone to open this TV's DeepSeek setup page." />
             </LinearLayout>
 
             <LinearLayout
@@ -93,7 +94,7 @@
                     android:fontFamily="monospace"
                     android:hint="sk-..."
                     android:imeOptions="actionDone"
-                    android:inputType="textVisiblePassword"
+                    android:inputType="textPassword"
                     android:paddingLeft="14dp"
                     android:paddingRight="14dp"
                     android:singleLine="true"

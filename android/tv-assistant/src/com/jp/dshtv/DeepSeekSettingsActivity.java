@@ -9,6 +9,12 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.widget.ImageView;
+import io.nayuki.qrcodegen.QrCode;
+
+import java.util.List;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -39,6 +45,19 @@ public class DeepSeekSettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.deepseek_settings);
+        String setupUrl = setupUrl();
+        if (setupUrl.length() > 0) {
+            ImageView qr = (ImageView) findViewById(R.id.ds_qr);
+            if (qr != null) {
+                qr.setImageBitmap(qrBitmap(setupUrl));
+                qr.setContentDescription("Scan to open the DeepSeek setup page: " + setupUrl);
+            }
+            TextView hint = (TextView) findViewById(R.id.ds_scan_hint);
+            if (hint != null) {
+                hint.setText("Scan with your phone to open this TV's DeepSeek setup page (" + setupUrl
+                        + "). Sign in to DeepSeek Platform there, create an API key, paste it on the phone and save — no typing on the TV.");
+            }
+        }
 
         keyInput = (EditText) findViewById(R.id.ds_api_key);
         status = (TextView) findViewById(R.id.ds_status);
@@ -136,6 +155,44 @@ public class DeepSeekSettingsActivity extends Activity {
                 }
             }
         }).start();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        String saved = WhaleConfig.deepseekKey(this);
+        if (saved.length() > 0 && !saved.equals(keyInput.getText().toString().trim())) {
+            keyInput.setText(saved);
+            setStatus("Saved on this TV from the phone. Press Save & verify to check it again.", false);
+        }
+    }
+
+    /** URL the TV's QR opens: the phone page served by the bridge. */
+    private String setupUrl() {
+        List<String> addresses = ApiHandler.ips();
+        String ip = "";
+        for (String a : addresses) {
+            if (a.startsWith("192.168.") || a.startsWith("10.")) { ip = a; break; }
+        }
+        if (ip.length() == 0 && !addresses.isEmpty()) ip = addresses.get(0);
+        if (ip.length() == 0) return "";
+        return "http://" + ip + ":" + BridgeService.port(this) + "/deepseek";
+    }
+
+    private Bitmap qrBitmap(String text) {
+        QrCode qr = QrCode.encodeText(text, QrCode.Ecc.MEDIUM);
+        int n = qr.size;
+        int scale = 6, border = 4;
+        int px = (n + border * 2) * scale;
+        Bitmap bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        for (int y = 0; y < px; y++) {
+            for (int x = 0; x < px; x++) {
+                int mx = x / scale - border, my = y / scale - border;
+                boolean dark = mx >= 0 && my >= 0 && mx < n && my < n && qr.getModule(mx, my);
+                bmp.setPixel(x, y, dark ? Color.BLACK : Color.WHITE);
+            }
+        }
+        return bmp;
     }
 
     /** GET /user/balance with this key; returns the success text. */

@@ -28,6 +28,8 @@ public final class Http {
         public String rawQuery;
         public final Map<String, String> query = new LinkedHashMap<String, String>();
         public final Map<String, String> headers = new LinkedHashMap<String, String>();
+        /** Raw request body (POST only; read from Content-Length). */
+        public byte[] body;
 
         public String header(String name) {
             if (name == null) {
@@ -121,6 +123,23 @@ public final class Http {
             String value = header.substring(colon + 1).trim();
             if (!req.headers.containsKey(name)) {
                 req.headers.put(name, value);
+            }
+        }
+        String contentLength = req.headers.get("content-length");
+        if (contentLength != null) {
+            try {
+                int n = Integer.parseInt(contentLength.trim());
+                if (n > 0 && n <= 65536) {
+                    byte[] body = new byte[n];
+                    int off = 0;
+                    while (off < n) {
+                        int r = in.read(body, off, n - off);
+                        if (r < 0) break;
+                        off += r;
+                    }
+                    req.body = body;
+                }
+            } catch (NumberFormatException ignored) {
             }
         }
         return req;

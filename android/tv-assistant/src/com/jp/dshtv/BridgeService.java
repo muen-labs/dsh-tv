@@ -230,6 +230,10 @@ public class BridgeService extends Service {
 
     private Http.Response handleRequest(Http.Request request) {
         try {
+            // Phone-side DeepSeek Platform setup page: the QR on the TV opens it.
+            if (request.path.startsWith("/deepseek")) {
+                return DeepSeekSetup.handle(this, request);
+            }
             if (!"GET".equals(request.method)) {
                 return Http.Response.error(405, "method_not_allowed");
             }
